@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Coldstream Shop</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <header class="shop-header">
+    <div class="shop-header__inner">
+      <a class="shop-brand" href="/admin/dashboard">
+        <img src="/img/logo.png" alt="Coldstream logo">
+        <span>Coldstream Admin</span>
+      </a>
+      <nav class="shop-nav">
+        <a href="/admin/products">Products</a>
+        <a href="/admin/orders">Orders</a>
+        <a href="/shop">View Shop</a>
+        <a href="/admin/logout">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <section class="panel">
+      <h1 class="page-title">Dashboard</h1>
+      <div class="product-grid" style="margin-top:20px;">
+        <article class="panel">
+          <h2 class="page-title"><%= productCount %></h2>
+          <p class="muted">Products in catalog</p>
+          <a class="btn btn-primary" href="/admin/products/form">Add Product</a>
+        </article>
+        <article class="panel">
+          <h2 class="page-title"><%= orderCount %></h2>
+          <p class="muted">Recent orders loaded</p>
+          <a class="btn btn-secondary" href="/admin/orders">Manage Orders</a>
+        </article>
+        <article class="panel">
+          <h2 class="page-title"><%= products.filter((product) => Number(product.stock_quantity) <= 5).length %></h2>
+          <p class="muted">Low stock items</p>
+          <a class="btn btn-ghost" href="/admin/products">Review inventory</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="two-col" style="margin-top:24px;">
+      <div class="panel">
+        <h2 class="page-title">Low Stock Alerts</h2>
+        <% const lowStock = products.filter((product) => Number(product.stock_quantity) <= 5); %>
+        <% if (!lowStock.length) { %>
+          <div class="alert alert-success">No low stock products right now.</div>
+        <% } else { %>
+          <table class="admin-table">
+            <thead>
+              <tr><th>Product</th><th>Category</th><th>Stock</th></tr>
+            </thead>
+            <tbody>
+              <% lowStock.forEach((product) => { %>
+                <tr>
+                  <td><a href="/admin/products/form?id=<%= product.id %>"><%= product.name %></a></td>
+                  <td><%= product.category %></td>
+                  <td><%= product.stock_quantity %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+
+      <div class="panel">
+        <h2 class="page-title">Recent Orders</h2>
+        <% if (!orders.length) { %>
+          <div class="alert alert-info">No orders have been placed yet.</div>
+        <% } else { %>
+          <ul class="admin-list">
+            <% orders.forEach((order) => { %>
+              <li>
+                <a href="/admin/orders/<%= order.id %>"><strong><%= order.order_number %></strong></a>
+                <div class="muted"><%= order.customer_name %> · KSh <%= Number(order.total_price).toLocaleString() %></div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= order.order_number %> | Coldstream Admin</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <header class="shop-header">
+    <div class="shop-header__inner">
+      <a class="shop-brand" href="/admin/dashboard">
+        <img src="/img/logo.png" alt="Coldstream logo">
+        <span>Coldstream Admin</span>
+      </a>
+      <nav class="shop-nav">
+        <a href="/admin/orders">Back to Orders</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <section class="panel">
+      <h1 class="page-title"><%= order.order_number %></h1>
+      <div class="two-col" style="margin-top:20px;">
+        <div class="summary-box">
+          <div class="summary-line"><span>Customer</span><strong><%= order.customer_name %></strong></div>
+          <div class="summary-line"><span>Phone</span><strong><%= order.customer_phone %></strong></div>
+          <div class="summary-line"><span>Email</span><strong><%= order.customer_email || 'Not provided' %></strong></div>
+          <div class="summary-line"><span>Address</span><strong><%= order.shipping_address %>, <%= order.city %></strong></div>
+          <div class="summary-line"><span>Status</span><span class="status-chip <%= order.status %>"><%= order.status %></span></div>
+          <div class="summary-line"><span>Payment Ref</span><strong><%= order.payment_ref || 'Pending' %></strong></div>
+        </div>
+
+        <div class="summary-box">
+          <% items.forEach((item) => { %>
+            <div class="summary-line">
+              <span><%= item.name %> x <%= item.quantity %></span>
+              <strong>KSh <%= (Number(item.price) * Number(item.quantity)).toLocaleString() %></strong>
+            </div>
+          <% }) %>
+          <div class="summary-line"><span>Shipping</span><strong>KSh <%= Number(order.shipping_cost).toLocaleString() %></strong></div>
+          <div class="summary-line total"><span>Total</span><strong>KSh <%= Number(order.total_price).toLocaleString() %></strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<header class="shop-header">
+  <div class="shop-header__inner">
+    <a class="shop-brand" href="/">
+      <img src="/wp-content/uploads/2025/02/cropped-Coldstream-Refrigeration-transparent.png" alt="Coldstream logo">
+      <span class="shop-brand__text">
+        <strong>Coldstream Refrigeration Components</strong>
+      </span>
+    </a>
+
+    <nav class="shop-nav" aria-label="Primary">
+      <a href="/about.html">About Us</a>
+      <a href="/service.html">Our Services</a>
+      <a href="/shop" class="<%= currentPage === 'shop' ? 'is-active' : '' %>">Shop</a>
+      <a href="/cart" class="<%= currentPage === 'cart' ? 'is-active' : '' %>">
+        Cart
+        <% if (cartCountId) { %>
+          (<span id="<%= cartCountId %>">0</span>)
+        <% } %>
+      </a>
+      <a href="https://coldstreamrefrigerationcomponents.co.ke/blog/" target="_blank" rel="noreferrer">Blog</a>
+      <a href="/contact.html">Contact Us</a>
+    </nav>
+  </div>
+</header>

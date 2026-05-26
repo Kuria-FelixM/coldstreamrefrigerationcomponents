@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop | Coldstream Refrigeration Components</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <%- include('partials/site-header', { currentPage: 'shop', cartCountId: 'cart-count' }) %>
+
+  <main class="shop-container">
+    <section class="shop-hero">
+      <div class="shop-hero__card">
+        <span class="shop-hero__eyebrow">Coldstream Components</span>
+        <h1>Refrigeration and air conditioning parts ready for order</h1>
+        <p class="muted">Browse stock online, add items to cart, and complete checkout with M-Pesa.</p>
+      </div>
+    </section>
+
+    <section class="shop-layout">
+      <aside class="panel">
+        <h2 class="page-title">Categories</h2>
+        <ul class="filter-list">
+          <li><a class="filter-link <%= selectedCategory === 'all' ? 'is-active' : '' %>" href="/shop">All Products</a></li>
+          <% categories.forEach((category) => { %>
+            <li>
+              <a class="filter-link <%= selectedCategory === category ? 'is-active' : '' %>" href="/shop/category/<%= encodeURIComponent(category) %>">
+                <%= category %>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      </aside>
+
+      <section>
+        <div class="product-grid">
+          <% products.forEach((product) => { %>
+            <article class="product-card">
+              <% if (product.is_on_sale && product.sale_price) { %>
+                <span class="badge">Sale</span>
+              <% } %>
+              <a href="/shop/<%= product.id %>">
+                <img class="product-card__image" src="<%= product.image_url || '/img/logo.png' %>" alt="<%= product.name %>">
+              </a>
+              <div class="product-card__body">
+                <div>
+                  <h3 class="product-card__title"><a href="/shop/<%= product.id %>" style="text-decoration:none;color:inherit;"><%= product.name %></a></h3>
+                  <div class="product-card__meta"><%= product.category %></div>
+                </div>
+
+                <div class="price-row">
+                  <% if (product.is_on_sale && product.sale_price) { %>
+                    <s>KSh <%= Number(product.price).toLocaleString() %></s>
+                    <strong>KSh <%= Number(product.sale_price).toLocaleString() %></strong>
+                  <% } else { %>
+                    <strong>KSh <%= Number(product.price).toLocaleString() %></strong>
+                  <% } %>
+                </div>
+
+                <span class="stock-pill <%= product.stock_quantity > 0 ? 'in-stock' : 'out-of-stock' %>">
+                  <%= product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : 'Out of stock' %>
+                </span>
+
+                <p class="muted"><%= (product.description || 'Quality refrigeration component from Coldstream.').slice(0, 96) %><%= product.description && product.description.length > 96 ? '...' : '' %></p>
+
+                <div class="button-row">
+                  <a class="btn btn-ghost" href="/shop/<%= product.id %>">View Details</a>
+                  <% if (product.stock_quantity > 0) { %>
+                    <button class="btn btn-primary add-to-cart-btn" data-product-id="<%= product.id %>" data-product-name="<%= product.name %>">Add to Cart</button>
+                  <% } else { %>
+                    <button class="btn btn-primary" disabled>Unavailable</button>
+                  <% } %>
+                  <a class="btn btn-success" href="https://wa.me/254712345678?text=<%= encodeURIComponent(`Hello Coldstream, I am interested in ${product.name}.`) %>" target="_blank" rel="noreferrer">WhatsApp</a>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+
+        <% if (!products.length) { %>
+          <div class="panel" style="margin-top:20px;">
+            <div class="alert alert-info" style="margin-bottom:0;">No products found in this category yet.</div>
+          </div>
+        <% } %>
+      </section>
+    </section>
+  </main>
+
+  <script src="/js/cart.js"></script>
+  <script>
+    function goToCart() {
+      window.location.href = '/cart';
+    }
+
+    async function refreshCartCount() {
+      try {
+        const data = await window.ShopCart.fetchCartState();
+        if (data.success) {
+          document.getElementById('cart-count').textContent = data.count;
+        }
+      } catch (error) {
+        console.error('Cart count failed', error);
+      }
+    }
+
+    document.querySelectorAll('.add-to-cart-btn').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const productId = Number(button.dataset.productId);
+        const productName = button.dataset.productName;
+        const data = await window.ShopCart.postCartAction('/shop/api/add-to-cart', { productId, quantity: 1 });
+
+        if (!data.success) {
+          window.alert(data.message || 'Could not add item to cart.');
+          return;
+        }
+
+        window.alert(`${productName} added to cart.`);
+        refreshCartCount();
+      });
+    });
+
+    refreshCartCount();
+  </script>
+</body>
+</html>

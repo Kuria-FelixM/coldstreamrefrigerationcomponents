@@ -1,0 +1,107 @@
+
+.depicter-revert.depicter-2 .depicter-section{
+	min-height:7px;
+}
+.depicter-2-element-9 .depicter-symbol-container{
+	fill:#FFF;
+}
+.depicter-2-element-10 .depicter-bullet-item{
+	background-color:rgba(0,0,0,0.5);
+	border-radius:5px 5px 5px 5px ;
+	width:9px;
+	height:9px;
+}
+.depicter-2-element-10 .depicter-bullet-item.depicter-bullet-active{
+	background-color:rgba(0,0,0,1);
+}
+.depicter-2-element-10 .depicter-bullets-wrapper{
+	gap:5px;
+	flex-direction:row;
+}
+.depicter-2-element-11 .depicter-symbol-container{
+	fill:#FFF;
+}
+.depicter-revert .depicter-2-element-13{
+	font-size:27px;
+	color:#FFF;
+	font-family:"Open Sans";
+	font-weight:300;
+	line-height:120%;
+	background-color:transparent;
+}
+.depicter-revert .depicter-2-element-3{
+	font-size:54px;
+	color:#FFF;
+	font-family:"Open Sans";
+	font-weight:600;
+	line-height:120%;
+	background-color:transparent;
+}
+.depicter-revert .depicter-2-section-1 .depicter-section-background{
+	background-color:#FFF;
+}
+.depicter-revert .depicter-2-section-1 .depicter-section-background::after{
+	content:"";
+	display:block;
+	position:absolute;
+	top:0;
+	bottom:0;
+	right:0;
+	left:0;
+	z-index:1;
+	background-color:rgba(6, 68, 238, 0.4);
+}
+.depicter-revert .depicter-2-element-14{
+	font-size:26px;
+	color:#FFF;
+	font-family:"Open Sans";
+	font-weight:500;
+	line-height:120%;
+	background-color:transparent;
+}
+.depicter-revert .depicter-2-element-8{
+	font-size:54px;
+	color:#FFF;
+	font-family:"Open Sans";
+	font-weight:800;
+	line-height:128%;
+	background-color:transparent;
+}
+.depicter-revert .depicter-2-section-7 .depicter-section-background{
+	background-color:#FFF;
+}
+.depicter-revert .depicter-2-section-7 .depicter-section-background::after{
+	content:"";
+	display:block;
+	position:absolute;
+	top:0;
+	bottom:0;
+	right:0;
+	left:0;
+	z-index:1;
+	background-color:rgba(6, 68, 238, 0.4);
+}
+
+/***** Tablet *****/
+@media screen and (max-width: 1024px){
+
+.depicter-revert.depicter-2 .depicter-section{
+	min-height:7px;
+}
+
+}
+/***** Mobile *****/
+@media screen and (max-width: 767px){
+
+.depicter-revert.depicter-2 .depicter-section{
+	min-height:7px;
+}
+.depicter-revert .depicter-2-element-3{
+	font-size:30px;
+}
+.depicter-revert .depicter-2-element-8{
+	font-size:33px;
+	font-weight:600;
+}
+
+}

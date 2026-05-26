@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Coldstream Shop</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <%- include('partials/site-header', { currentPage: 'checkout', cartCountId: null }) %>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <div class="two-col">
+      <section class="panel">
+        <h1 class="page-title">Checkout</h1>
+        <p class="muted">Complete your order details and continue to M-Pesa payment.</p>
+
+        <div id="error-message" class="alert alert-error" style="display:none;"></div>
+        <div id="success-message" class="alert alert-success" style="display:none;"></div>
+
+        <form id="checkout-form" class="form-grid">
+          <div class="field">
+            <label for="customerName">Full Name</label>
+            <input id="customerName" name="customerName" required>
+          </div>
+
+          <div class="form-grid two">
+            <div class="field">
+              <label for="customerEmail">Email Address</label>
+              <input id="customerEmail" name="customerEmail" type="email">
+            </div>
+            <div class="field">
+              <label for="customerPhone">Phone Number</label>
+              <input id="customerPhone" name="customerPhone" placeholder="2547XXXXXXXX" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="shippingAddress">Shipping Address</label>
+            <textarea id="shippingAddress" name="shippingAddress" required></textarea>
+          </div>
+
+          <div class="form-grid two">
+            <div class="field">
+              <label for="city">City</label>
+              <input id="city" name="city" value="Nairobi" required>
+            </div>
+            <div class="field">
+              <label for="postalCode">Postal Code</label>
+              <input id="postalCode" name="postalCode">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod" name="paymentMethod">
+              <option value="mpesa">M-Pesa</option>
+            </select>
+          </div>
+
+          <div class="payment-note">
+            You will be redirected to the M-Pesa payment step after the order is created. If the gateway is temporarily unavailable, the order will still be saved as pending so staff can follow up manually.
+          </div>
+
+          <button class="btn btn-primary" type="submit">Place Order</button>
+        </form>
+      </section>
+
+      <aside class="panel">
+        <h2 class="page-title">Order Summary</h2>
+        <div class="summary-box">
+          <% cartItems.forEach((item) => { const line = (item.is_on_sale && item.sale_price ? Number(item.sale_price) : Number(item.price)) * Number(item.quantity); %>
+            <div class="summary-line">
+              <span><%= item.name %> x <%= item.quantity %></span>
+              <strong>KSh <%= line.toLocaleString() %></strong>
+            </div>
+          <% }) %>
+          <div class="summary-line">
+            <span>Items subtotal</span>
+            <strong>KSh <%= Number(total).toLocaleString() %></strong>
+          </div>
+          <div class="summary-line">
+            <span>Shipping</span>
+            <strong>KSh <%= Number(shippingCost).toLocaleString() %></strong>
+          </div>
+          <div class="summary-line total">
+            <span>Total</span>
+            <strong>KSh <%= (Number(total) + Number(shippingCost)).toLocaleString() %></strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | Coldstream Admin</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <header class="shop-header">
+    <div class="shop-header__inner">
+      <a class="shop-brand" href="/admin/dashboard">
+        <img src="/img/logo.png" alt="Coldstream logo">
+        <span>Coldstream Admin</span>
+      </a>
+      <nav class="shop-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/orders">Orders</a>
+        <a href="/admin/products/form" class="is-accent">Add Product</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <section class="panel">
+      <h1 class="page-title">Products</h1>
+      <p class="muted">Manage product content, stock, and pricing.</p>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach((product) => { %>
+            <tr>
+              <td>
+                <strong><%= product.name %></strong>
+                <div class="muted"><%= product.sku || 'No SKU' %></div>
+              </td>
+              <td><%= product.category %></td>
+              <td>
+                KSh <%= Number(product.price).toLocaleString() %>
+                <% if (product.is_on_sale && product.sale_price) { %>
+                  <div class="muted">Sale: KSh <%= Number(product.sale_price).toLocaleString() %></div>
+                <% } %>
+              </td>
+              <td><%= product.stock_quantity %></td>
+              <td><span class="status-chip <%= Number(product.stock_quantity) > 0 ? 'paid' : 'pending' %>"><%= Number(product.stock_quantity) > 0 ? 'Active' : 'Out of stock' %></span></td>
+              <td>
+                <div class="button-row">
+                  <a class="btn btn-secondary" href="/admin/products/form?id=<%= product.id %>">Edit</a>
+                  <button class="btn btn-danger" type="button" data-delete-id="<%= product.id %>">Delete</button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('button[data-delete-id]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!window.confirm('Delete this product?')) {
+          return;
+        }
+
+        const response = await fetch(`/admin/products/${button.dataset.deleteId}/delete`, { method: 'POST' });
+        const result = await response.json();
+        if (result.success) {
+          window.location.reload();
+          return;
+        }
+
+        window.alert(result.message || 'Could not delete product.');
+      });
+    });
+  </script>
+</body>
+</html>

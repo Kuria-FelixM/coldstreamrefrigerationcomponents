@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders | Coldstream Admin</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <header class="shop-header">
+    <div class="shop-header__inner">
+      <a class="shop-brand" href="/admin/dashboard">
+        <img src="/img/logo.png" alt="Coldstream logo">
+        <span>Coldstream Admin</span>
+      </a>
+      <nav class="shop-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/products">Products</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <section class="panel">
+      <h1 class="page-title">Orders</h1>
+      <% if (!orders.length) { %>
+        <div class="alert alert-info">No orders yet.</div>
+      <% } else { %>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% orders.forEach((order) => { %>
+              <tr>
+                <td><a href="/admin/orders/<%= order.id %>"><strong><%= order.order_number %></strong></a></td>
+                <td><%= order.customer_name %><div class="muted"><%= order.customer_phone %></div></td>
+                <td>KSh <%= Number(order.total_price).toLocaleString() %></td>
+                <td><span class="status-chip <%= order.status %>"><%= order.status %></span></td>
+                <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+                <td>
+                  <select data-order-id="<%= order.id %>">
+                    <% ['pending', 'paid', 'processing', 'shipped', 'delivered'].forEach((status) => { %>
+                      <option value="<%= status %>" <%= order.status === status ? 'selected' : '' %>><%= status %></option>
+                    <% }) %>
+                  </select>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('select[data-order-id]').forEach((select) => {
+      select.addEventListener('change', async () => {
+        const response = await fetch(`/admin/orders/${select.dataset.orderId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: select.value }),
+        });
+
+        const result = await response.json();
+        if (!result.success) {
+          window.alert(result.message || 'Could not update order status.');
+          return;
+        }
+
+        window.location.reload();
+      });
+    });
+  </script>
+</body>
+</html>

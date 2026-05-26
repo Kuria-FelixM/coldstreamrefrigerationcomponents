@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart | Coldstream Shop</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <%- include('partials/site-header', { currentPage: 'cart', cartCountId: 'cart-count' }) %>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <section class="panel">
+      <h1 class="page-title">Your Cart</h1>
+      <p class="muted">Review quantities before checkout.</p>
+      <div id="message-box"></div>
+      <div id="cart-root"></div>
+    </section>
+  </main>
+
+  <script src="/js/cart.js"></script>
+  <script>
+    const shippingCost = 500;
+    const cartRoot = document.getElementById('cart-root');
+    const messageBox = document.getElementById('message-box');
+
+    function showMessage(type, text) {
+      messageBox.innerHTML = `<div class="alert ${type}">${text}</div>`;
+    }
+
+    function clearMessage() {
+      messageBox.innerHTML = '';
+    }
+
+    async function loadCart() {
+      clearMessage();
+      const data = await window.ShopCart.fetchCartState();
+
+      if (!data.success || !data.items.length) {
+        cartRoot.innerHTML = `
+          <div class="alert alert-info">
+            Your cart is empty. <a href="/shop">Browse products</a> to start an order.
+          </div>
+        `;
+        return;
+      }
+
+      const subtotal = Number(data.total || 0);
+      const total = subtotal + shippingCost;
+      const cartCount = data.items.reduce((sum, item) => sum + Number(item.quantity), 0);
+
+      const cartCountEl = document.getElementById('cart-count');
+      if (cartCountEl) {
+        cartCountEl.textContent = cartCount;
+      }
+
+      const rows = data.items.map((item) => {
+        const unitPrice = Number(item.is_on_sale && item.sale_price ? item.sale_price : item.price);
+        return `
+          <tr>
+            <td>
+              <div class="cart-product">
+                <img src="${item.image_url || '/img/logo.png'}" alt="${item.name}">
+                <div>
+                  <strong>${item.name}</strong>
+                  <div class="muted">${unitPrice.toLocaleString()} KSh each</div>
+                </div>
+              </div>
+            </td>
+            <td>${unitPrice.toLocaleString()}</td>
+            <td>
+              <input type="number" min="1" max="${item.stock_quantity}" value="${item.quantity}" data-product-id="${item.product_id}" style="width:92px;">
+            </td>
+            <td>${(unitPrice * Number(item.quantity)).toLocaleString()}</td>
+            <td><button class="btn btn-danger" type="button" data-remove-id="${item.product_id}">Remove</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      cartRoot.innerHTML = `
+        <div class="two-col">
+          <div class="panel">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Qty</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+          <aside class="summary-box">
+            <div class="summary-line"><span>Subtotal</span><strong>KSh ${subtotal.toLocaleString()}</strong></div>
+            <div class="summary-line"><span>Shipping</span><strong>KSh ${shippingCost.toLocaleString()}</strong></div>
+            <div class="summary-line total"><span>Order total</span><strong>KSh ${total.toLocaleString()}</strong></div>
+            <a class="btn btn-primary" href="/checkout">Proceed to Checkout</a>
+          </aside>
+        </div>
+      `;
+
+      document.querySelectorAll('input[data-product-id]').forEach((input) => {
+        input.addEventListener('change', async () => {
+          const result = await window.ShopCart.postCartAction('/shop/api/update-cart', {
+            productId: Number(input.dataset.productId),
+            quantity: Number(input.value),
+          });
+
+          if (!result.success) {
+            showMessage('alert-error', result.message || 'Could not update cart.');
+          }
+
+          loadCart();
+        });
+      });
+
+      document.querySelectorAll('button[data-remove-id]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const result = await window.ShopCart.postCartAction('/shop/api/remove-from-cart', {
+            productId: Number(button.dataset.removeId),
+          });
+
+          if (!result.success) {
+            showMessage('alert-error', result.message || 'Could not remove item.');
+          }
+
+          loadCart();
+        });
+      });
+    }
+
+    loadCart().catch((error) => {
+      console.error(error);
+      showMessage('alert-error', 'Could not load your cart.');
+    });
+  </script>
+</body>
+</html>

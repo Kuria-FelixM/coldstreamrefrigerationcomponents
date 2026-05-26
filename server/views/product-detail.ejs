@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= product.name %> | Coldstream Shop</title>
+  <link rel="stylesheet" href="/css/shop.css">
+</head>
+<body class="shop-shell">
+  <%- include('partials/site-header', { currentPage: 'shop', cartCountId: 'cart-count' }) %>
+
+  <main class="shop-container" style="padding:40px 0;">
+    <section class="panel detail-layout">
+      <img class="detail-image" src="<%= product.image_url || '/img/logo.png' %>" alt="<%= product.name %>">
+
+      <div class="form-grid">
+        <div>
+          <p class="shop-hero__eyebrow"><%= product.category %></p>
+          <h1 class="page-title"><%= product.name %></h1>
+        </div>
+
+        <div class="price-row">
+          <% if (product.is_on_sale && product.sale_price) { %>
+            <s>KSh <%= Number(product.price).toLocaleString() %></s>
+            <strong>KSh <%= Number(product.sale_price).toLocaleString() %></strong>
+          <% } else { %>
+            <strong>KSh <%= Number(product.price).toLocaleString() %></strong>
+          <% } %>
+        </div>
+
+        <span class="stock-pill <%= product.stock_quantity > 0 ? 'in-stock' : 'out-of-stock' %>">
+          <%= product.stock_quantity > 0 ? `${product.stock_quantity} items available` : 'Out of stock' %>
+        </span>
+
+        <p class="muted"><%= product.description || 'Product description coming soon.' %></p>
+
+        <% if (product.sku) { %>
+          <div class="muted">SKU: <strong><%= product.sku %></strong></div>
+        <% } %>
+
+        <div class="button-row">
+          <% if (product.stock_quantity > 0) { %>
+            <button id="add-to-cart-btn" class="btn btn-primary" type="button">Add to Cart</button>
+          <% } else { %>
+            <button class="btn btn-primary" type="button" disabled>Out of Stock</button>
+          <% } %>
+          <a class="btn btn-success" href="https://wa.me/254712345678?text=<%= encodeURIComponent(`Hello Coldstream, I want to order ${product.name}.`) %>" target="_blank" rel="noreferrer">Order via WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/cart.js"></script>
+  <script>
+    async function refreshCartCount() {
+      const data = await window.ShopCart.fetchCartState();
+      if (data.success) {
+        document.getElementById('cart-count').textContent = data.count;
+      }
+    }
+
+    const button = document.getElementById('add-to-cart-btn');
+    if (button) {
+      button.addEventListener('click', async () => {
+        const data = await window.ShopCart.postCartAction('/shop/api/add-to-cart', {
+          productId: <%= product.id %>,
+          quantity: 1,
+        });
+
+        if (!data.success) {
+          window.alert(data.message || 'Could not add item to cart.');
+          return;
+        }
+
+        refreshCartCount();
+        window.alert('Item added to cart.');
+      });
+    }
+
+    refreshCartCount();
+  </script>
+</body>
+</html>
